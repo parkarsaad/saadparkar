@@ -1,0 +1,94 @@
+/* ABOUT — fully typographic. No images: numerals, rules, columns and CSS ornaments only. */
+
+.ab-hero { position: relative; padding-top: clamp(2rem, 7vh, 5rem); padding-bottom: clamp(3rem, 8vw, 6rem); overflow: hidden; }
+.ab-hero__title { font-size: clamp(4.6rem, 17vw, 16rem); margin-top: 1.2rem; display: flex; flex-direction: column; margin-left: -0.04em; position: relative; z-index: 1; }
+.ab-hero__row { display: flex; align-items: baseline; gap: 0.18em; padding-left: clamp(0rem, 8vw, 8rem); }
+.ab-hero__row .serif { font-size: 0.5em; text-transform: none; color: var(--crimson); }
+.ab-hero__meta { display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 2rem; color: var(--text-dim); position: relative; z-index: 1; }
+.ab-hero__glyph {
+  position: absolute; right: -2vw; top: 4%;
+  font-size: clamp(18rem, 50vw, 46rem); line-height: 0.8;
+  color: transparent; -webkit-text-stroke: 1px rgba(243, 245, 245, 0.08);
+  pointer-events: none; font-style: normal;
+}
+
+.ab-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; border-top: 1px solid var(--line); padding-top: clamp(2rem, 5vw, 4rem); }
+
+.ab-toc { position: sticky; top: calc(var(--nav-h) + 1.5rem); }
+.ab-toc ol { display: grid; }
+.ab-toc a { display: flex; gap: 0.8rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); transition: color 0.25s, padding 0.35s var(--ease); }
+.ab-toc a span { color: var(--crimson); }
+.ab-toc a:hover, .ab-toc a.is-active { color: var(--text); padding-left: 0.4rem; }
+
+.ab-sec { padding-bottom: clamp(4rem, 9vw, 8rem); scroll-margin-top: calc(var(--nav-h) + 1rem); }
+.ab-sec__head { display: flex; align-items: flex-end; gap: 1.2rem; flex-wrap: wrap; margin-bottom: clamp(1.8rem, 4vw, 3rem); padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.ab-sec__n { font-size: clamp(3.5rem, 8vw, 6.5rem); line-height: 0.8; -webkit-text-stroke-color: rgba(205, 31, 10, 0.7); }
+.ab-sec__head h2 { font-size: clamp(2.4rem, 5.5vw, 4.8rem); }
+
+/* 01 bio */
+.bio { display: grid; gap: 1.4rem; max-width: 62ch; }
+.bio p { color: var(--text-dim); font-size: clamp(1.05rem, 1.4vw, 1.2rem); font-weight: 300; }
+.bio__lead { color: var(--text) !important; font-size: clamp(1.9rem, 4vw, 3.4rem) !important; line-height: 1.08; font-weight: 400 !important; }
+.bio__lead::first-letter { color: var(--crimson); }
+
+/* 02 big list */
+.stack-list li { display: flex; align-items: baseline; gap: 1.2rem; padding: 0.35rem 0; border-bottom: 1px solid var(--line); transition: padding 0.5s var(--ease), background 0.4s; }
+.stack-list li .mono { color: var(--crimson); }
+.stack-list strong { font-size: clamp(2rem, 5.2vw, 4.4rem); line-height: 1.02; color: var(--text-dim); transition: color 0.3s; }
+.stack-list li:hover { padding-left: 1.2rem; background: linear-gradient(90deg, rgba(99, 5, 3, 0.35), transparent); }
+.stack-list li:hover strong { color: var(--text); }
+
+/* 03 cards */
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.card { background: var(--bg); padding: clamp(1.2rem, 2.5vw, 2rem); display: grid; gap: 0.8rem; align-content: start; min-height: 220px; position: relative; }
+.card::after { content: ""; position: absolute; top: 0; right: 0; width: 18px; height: 18px; border-top: 1px solid var(--crimson); border-right: 1px solid var(--crimson); opacity: 0; transition: opacity 0.3s; }
+.card:hover::after { opacity: 1; }
+.card h3 { font-size: clamp(1.7rem, 2.8vw, 2.4rem); line-height: 0.95; }
+.card p:last-child { color: var(--text-dim); font-size: 0.95rem; font-weight: 300; }
+
+/* 04 philosophy */
+.philosophy { display: grid; }
+.philosophy li { display: grid; grid-template-columns: 4rem 1fr; align-items: baseline; padding: clamp(1rem, 2.5vw, 2rem) 0; border-bottom: 1px solid var(--line); }
+.philosophy .mono { color: var(--crimson); }
+.philosophy p { font-size: clamp(2.2rem, 6.4vw, 5.8rem); line-height: 0.95; }
+.philosophy li:nth-child(2) p { padding-left: clamp(0rem, 6vw, 6rem); color: transparent; -webkit-text-stroke: 1.2px var(--text); }
+.philosophy li:nth-child(3) p { padding-left: clamp(0rem, 12vw, 12rem); }
+
+/* 05 focus */
+.focus { display: grid; gap: 2rem; }
+.focus__big { font-size: clamp(1.7rem, 3.6vw, 3rem); line-height: 1.1; max-width: 24ch; }
+.focus__list li { display: flex; gap: 1rem; padding: 0.9rem 0; border-top: 1px solid var(--line); color: var(--text-dim); }
+.focus__list li:last-child { border-bottom: 1px solid var(--line); }
+.focus__list .mono { color: var(--crimson); }
+
+/* 06 skills */
+.skills__note { color: var(--text-dim); margin-bottom: 1.6rem; max-width: 56ch; }
+.skills { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); }
+.skills__col { display: grid; gap: 0.8rem; align-content: start; padding: clamp(1.1rem, 2vw, 1.6rem); }
+.skills__col + .skills__col { border-left: 1px solid var(--line); }
+.skills__def { color: var(--text-faint); font-size: 0.85rem; min-height: 2.6em; }
+.skills .tags { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.4rem; }
+
+.ab-cta { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .ab-body { grid-template-columns: 1fr; gap: 1.5rem; }
+  /* TOC becomes a compact horizontal-wrapping chip row; it never scrolls sideways */
+  .ab-toc { position: static; }
+  .ab-toc ol { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .ab-toc a { padding: 0.5rem 0.7rem; border: 1px solid var(--line-strong); font-size: 0.62rem; }
+  .ab-toc a:hover, .ab-toc a.is-active { padding-left: 0.7rem; background: var(--crimson-dark); border-color: var(--crimson-dark); }
+  .skills { grid-template-columns: 1fr; }
+  .skills__col + .skills__col { border-left: 0; border-top: 1px solid var(--line); }
+  .skills__def { min-height: 0; }
+}
+@media (max-width: 600px) {
+  .ab-hero__row { padding-left: 0.3em; }
+  .ab-hero__glyph { opacity: 0.6; }
+  .cards { grid-template-columns: 1fr; }
+  .card { min-height: 0; }
+  .philosophy li { grid-template-columns: 2.6rem 1fr; }
+  .philosophy li:nth-child(n) p { padding-left: 0; }
+  .ab-cta .btn { flex: 1 1 100%; justify-content: space-between; }
+}
