@@ -1,0 +1,147 @@
+/* INTRO — editorial split-screen opening (home page only).
+   Ivory #F4F0E8 / ink #171717. The homepage is hidden only while <html> carries
+   .intro-pending, which the inline head script sets for a first visit. No JS → no class. */
+
+:root {
+  --ivory: #f4f0e8;
+  --ink: #171717;
+  --ink-soft: rgba(23, 23, 23, 0.55);
+  --hair: rgba(23, 23, 23, 0.3);
+  --e-out: cubic-bezier(0.16, 1, 0.3, 1);       /* expo-out: text rises */
+  --e-in: cubic-bezier(0.55, 0, 0.9, 0.35);      /* accelerating exit */
+  --e-io: cubic-bezier(0.76, 0, 0.2, 1);         /* split: slow-fast-slow */
+  --introBase: 0.55s;
+}
+html.intro-quick { --introBase: 0s; }
+
+/* ---------- homepage state while the intro plays ---------- */
+html.intro-pending { background: var(--ivory); overflow: hidden; }
+html.intro-pending body { background: transparent; }
+html.intro-pending .site-header,
+html.intro-pending main,
+html.intro-pending .site-footer { visibility: hidden; }
+html.intro-pending body::before,
+html.intro-pending body::after { opacity: 0; }
+body::before, body::after { transition: opacity 1.4s ease; }
+
+/* ---------- homepage entrance, choreographed after the split opens ---------- */
+@keyframes introRise { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
+@keyframes introFade { from { opacity: 0; } to { opacity: 1; } }
+html.intro-reveal .site-header { animation: introFade 1.1s ease both; animation-delay: var(--introBase); }
+html.intro-reveal .hero__eyebrow,
+html.intro-reveal .hero__line,
+html.intro-reveal .hero__role,
+html.intro-reveal .hero__intro,
+html.intro-reveal .hero__actions,
+html.intro-reveal .hero__hud,
+html.intro-reveal .hero__base,
+html.intro-reveal .hero__rail { animation: introRise 1.25s var(--e-out) both; }
+html.intro-reveal .hero__rail { animation-delay: calc(var(--introBase) + 0.05s); }
+html.intro-reveal .hero__eyebrow { animation-delay: calc(var(--introBase) + 0.1s); }
+html.intro-reveal .hero__line--a { animation-delay: calc(var(--introBase) + 0.22s); }
+html.intro-reveal .hero__line--b { animation-delay: calc(var(--introBase) + 0.36s); }
+html.intro-reveal .hero__role { animation-delay: calc(var(--introBase) + 0.55s); }
+html.intro-reveal .hero__intro { animation-delay: calc(var(--introBase) + 0.7s); }
+html.intro-reveal .hero__actions { animation-delay: calc(var(--introBase) + 0.85s); }
+html.intro-reveal .hero__hud { animation-delay: calc(var(--introBase) + 0.5s); }
+html.intro-reveal .hero__base { animation-delay: calc(var(--introBase) + 1s); }
+
+/* ---------- overlay ---------- */
+.intro { position: fixed; inset: 0; z-index: 1000; color: var(--ink); }
+.intro.is-skipping { opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+.intro.is-split { pointer-events: none; }
+
+.intro__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  background-color: var(--ivory);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  will-change: transform;
+  transition: transform 1.75s var(--e-io);
+}
+.intro__panel--l { left: 0; border-right: 1px solid var(--hair); }
+.intro__panel--r { right: 0; border-left: 1px solid var(--hair); }
+.intro.is-split .intro__panel--l { transform: translate3d(0, -102%, 0); }
+.intro.is-split .intro__panel--r { transform: translate3d(0, 102%, 0); }
+
+/* Each panel holds a full-viewport "stage"; the right one is shifted so both stages share
+   viewport coordinates — text that straddles the seam is genuinely cut in two. */
+.stage { position: absolute; top: 0; height: 100%; width: 100vw; font-family: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif; }
+.stage--l { left: 0; }
+.stage--r { left: -50vw; }
+
+/* masked character rise */
+.line { display: block; overflow: hidden; padding: 0.14em 0.04em 0.18em; margin: -0.14em -0.04em -0.18em; white-space: nowrap; }
+.c { display: inline-block; transform: translate3d(0, 140%, 0); will-change: transform; }
+.is-in .c { transform: none; transition: transform 0.85s var(--e-out); transition-delay: calc(0.14s + var(--i, 0) * 26ms); }
+.is-out .c { transform: translate3d(0, -140%, 0); transition: transform 0.34s cubic-bezier(0.65, 0, 0.35, 1); transition-delay: calc(var(--i, 0) * 12ms); }
+
+/* greetings + name */
+.greet, .nameplate, .caption { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; }
+.greet { top: 52%; transform: translateY(-50%); font-weight: 500; font-size: clamp(3.6rem, 13.5vw, 13rem); line-height: 1; letter-spacing: -0.02em; }
+.greet--hi { font-family: "Noto Serif Devanagari", "Cormorant Garamond", serif; font-size: clamp(3.2rem, 11.5vw, 11rem); letter-spacing: 0; }
+.greet--ja { font-family: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: clamp(3rem, 10.5vw, 10rem); letter-spacing: 0.02em; }
+.greet--en { font-style: italic; }
+.nameplate { top: 50%; transform: translateY(-50%); font-weight: 500; font-size: clamp(4.4rem, 17vw, 16rem); line-height: 0.86; letter-spacing: -0.03em; }
+.caption { top: 30%; font-style: italic; font-size: clamp(1.1rem, 2.2vw, 1.9rem); color: var(--ink-soft); }
+.caption .line { display: inline-block; }
+
+/* editorial furniture */
+.stage__rule { position: absolute; top: 68%; height: 1px; background: var(--hair); transform: scaleX(0); transition: transform 1.15s var(--e-io); }
+.stage--l .stage__rule { left: clamp(1.25rem, 4vw, 3.5rem); width: calc(50vw - clamp(1.25rem, 4vw, 3.5rem)); transform-origin: right center; }
+.stage--r .stage__rule { left: 50vw; width: calc(50vw - clamp(1.25rem, 4vw, 3.5rem)); transform-origin: left center; }
+.intro.draw .stage__rule { transform: scaleX(1); }
+
+.stage__id, .stage__index {
+  position: absolute;
+  top: clamp(1.2rem, 3vw, 2.2rem);
+  margin: 0;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.9s ease, transform 0.9s var(--e-out);
+}
+.stage__id { left: clamp(1.25rem, 4vw, 3.5rem); }
+.stage__index { right: clamp(1.25rem, 4vw, 3.5rem); font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 0.68rem; letter-spacing: 0.16em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.intro.show-id .stage__id,
+.intro.show-index .stage__index { opacity: 1; transform: none; }
+.stage__name { margin: 0; font-weight: 600; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.stage__sub { margin: 0.2rem 0 0; font-size: 0.8rem; font-style: italic; color: var(--ink-soft); }
+.stage__sub i { font-style: normal; font-size: 0.7em; }
+
+/* controls (single copy, above both panels) */
+.intro__ui { position: absolute; right: clamp(1.25rem, 4vw, 3.5rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 2; display: flex; gap: 0.4rem 1.6rem; align-items: center; transition: opacity 0.35s ease; }
+.intro.is-split .intro__ui { opacity: 0; pointer-events: none; }
+.intro__btn {
+  min-height: 44px;
+  padding: 0.5rem 0.2rem;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--ink);
+  font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.intro__btn:hover { border-bottom-color: var(--ink); }
+.intro__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.intro__dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ink); transition: background 0.2s; }
+.intro__btn[aria-pressed="true"] .intro__dot { background: var(--ink); }
+
+@media (max-width: 600px) {
+  .stage__id .stage__sub { display: none; }
+  .intro__ui { left: 0; right: 0; justify-content: space-between; padding-inline: clamp(1.25rem, 4vw, 3.5rem); bottom: 0.6rem; }
+  .caption { top: 33%; }
+  .nameplate { font-size: clamp(4.6rem, 25vw, 9rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none; }
+}
