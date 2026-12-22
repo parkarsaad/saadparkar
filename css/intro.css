@@ -149,3 +149,13 @@ html.intro-reveal .hero__base { animation-delay: calc(var(--introBase) + 1s); }
 @media (prefers-reduced-motion: reduce) {
   .intro { display: none; }
 }
+
+/* Greetings: soft focus-pull dissolve (blur + gentle scale + tracking), instead of the masked rise.
+   The caption and the final name keep the masked-rise reveal. */
+.greet .line { overflow: visible; padding: 0; margin: 0; transform: scale(1.08); transition: transform 1.1s var(--e-out); }
+.greet.is-in .line { transform: none; }
+.greet.is-out .line { transform: scale(0.97); transition: transform 0.55s var(--e-in); }
+.greet .c { transform: none; opacity: 0; filter: blur(18px); letter-spacing: 0.08em; transition: none; }
+.greet.is-in .c { opacity: 1; filter: blur(0); letter-spacing: 0; transition: opacity 0.7s ease, filter 0.85s var(--e-out), letter-spacing 1.1s var(--e-out); transition-delay: calc(var(--i, 0) * 45ms); }
+.greet.is-out .c { opacity: 0; filter: blur(14px); transition: opacity 0.38s ease, filter 0.45s ease; transition-delay: calc(var(--i, 0) * 12ms); }
+@media (prefers-reduced-motion: reduce) { .greet .c { filter: none; } }
