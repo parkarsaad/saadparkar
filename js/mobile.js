@@ -43,15 +43,20 @@
 
   var nav = doc.createElement("nav");
   nav.className = "mnav"; nav.setAttribute("aria-label", "Primary mobile");
-  nav.innerHTML = '<ul class="mnav__list"><span class="mnav__ind" aria-hidden="true"></span>' + TABS.map(function (t) {
+  nav.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="m-goo" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs></svg><ul class="mnav__list"><span class="mnav__goo" aria-hidden="true"><span class="mnav__ind"></span><span class="mnav__ind2"></span></span>' + TABS.map(function (t) {
     var inner = svg(t.icon) + "<span>" + t.label + "</span>";
     return "<li>" + (t.href
       ? '<a class="mnav__tab" data-k="' + t.k + '" href="' + u(t.href) + '"' + (activeIdx >= 0 && TABS[activeIdx] === t ? ' aria-current="page"' : "") + ">" + inner + "</a>"
       : '<button class="mnav__tab" type="button" data-k="' + t.k + '" aria-pressed="false">' + inner + "</button>") + "</li>";
   }).join("") + "</ul>";
   body.appendChild(nav);
-  var ind = nav.querySelector(".mnav__ind"), tabEls = nav.querySelectorAll(".mnav__tab");
-  function setInd(i) { if (i < 0) { nav.setAttribute("data-none", ""); return; } nav.removeAttribute("data-none"); ind.style.setProperty("--i", i); }
+  var ind = nav.querySelector(".mnav__goo"), tabEls = nav.querySelectorAll(".mnav__tab");
+  var moveT;
+  function setInd(i) {
+    if (i < 0) { nav.setAttribute("data-none", ""); return; }
+    nav.removeAttribute("data-none"); ind.style.setProperty("--i", i);
+    nav.classList.add("is-moving"); clearTimeout(moveT); moveT = setTimeout(function () { nav.classList.remove("is-moving"); }, 800);
+  }
   setInd(activeIdx);
 
   /* ---------- sheets (shared scrim) ---------- */
@@ -91,7 +96,7 @@
   more.querySelector("[data-close]").addEventListener("click", hideSheet);
   dragToDismiss(more, [more.querySelector(".msheet__grab"), more.querySelector(".msheet__bar")]);
   var tabMoreBtn = nav.querySelector('[data-k="more"]');
-  function restoreInd() { setInd(tasksOpen ? 3 : activeIdx); tabEls.forEach(function (t) { if (t.dataset.k === "tasks") t.setAttribute("aria-pressed", String(tasksOpen)); }); }
+  function restoreInd() { nav.toggleAttribute("data-tasks", tasksOpen); setInd(tasksOpen ? 3 : activeIdx); tabEls.forEach(function (t) { if (t.dataset.k === "tasks") t.setAttribute("aria-pressed", String(tasksOpen)); }); }
   tabMoreBtn.addEventListener("click", function () {
     buzz(); if (openSheet === more) return hideSheet();
     if (openSheet) hideSheet();

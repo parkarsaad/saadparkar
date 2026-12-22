@@ -39,16 +39,22 @@
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
   }
   .mnav__list { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); height: 100%; margin: 0; padding: 5px; list-style: none; }
-  .mnav__ind {
+  /* liquid indicator: two blobs travel at different speeds; the SVG "goo" filter fuses them
+     into one stretching droplet that pulls from tab to tab */
+  .mnav__goo { position: absolute; inset: 0; border-radius: 32px; filter: url(#m-goo); -webkit-filter: url(#m-goo); pointer-events: none; transition: opacity 0.2s; }
+  .mnav__ind, .mnav__ind2 {
     position: absolute; top: 5px; bottom: 5px; left: 5px;
     width: calc((100% - 10px) / 5);
     border-radius: 27px;
-    background: rgba(243, 245, 245, 0.11);
+    background: #34313a;
     transform: translateX(calc(var(--i, 0) * 100%));
-    transition: transform 0.55s var(--m-spring), opacity 0.2s;
     pointer-events: none;
   }
-  .mnav[data-none] .mnav__ind { opacity: 0; }
+  .mnav__ind { transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .mnav__ind2 { transition: transform 0.62s cubic-bezier(0.34, 1.5, 0.5, 1); }
+  .mnav.is-moving .mnav__ind, .mnav.is-moving .mnav__ind2 { border-radius: 27px / 24px; }
+  .mnav__list.is-press .mnav__goo { transform: scale(0.985); }
+  .mnav[data-none] .mnav__goo { opacity: 0; }
   .mnav__tab {
     position: relative; z-index: 1;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -61,8 +67,12 @@
     transition: color 0.25s ease, transform 0.35s var(--m-spring);
   }
   .mnav__tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  .mnav__tab:active { transform: scale(0.9); }
+  .mnav__tab:active { transform: scale(0.88); }
+  .mnav__tab[aria-current="page"] svg, .mnav__tab[aria-pressed="true"] svg { animation: mPop 0.6s cubic-bezier(0.34, 1.7, 0.5, 1); }
+  @keyframes mPop { 0% { transform: scale(0.7) translateY(3px); } 55% { transform: scale(1.18) translateY(-2px); } 100% { transform: none; } }
   .mnav__tab[aria-current="page"], .mnav__tab[aria-pressed="true"] { color: var(--text, #f3f5f5); }
+  .mnav[data-tasks] .mnav__tab[aria-current="page"] { color: var(--text-dim, #9aa0a2); }
+  .mnav[data-tasks] .mnav__tab[aria-current="page"] svg { animation: none; }
   .mnav__tab:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; border-radius: 27px; }
 
   /* ---------- task manager ---------- */
