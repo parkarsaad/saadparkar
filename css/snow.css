@@ -20,5 +20,10 @@
 }
 .snow-canvas.is-on { opacity: 1; }
 
-@media print { .snow-canvas { display: none; } }
-@media (prefers-reduced-motion: reduce) { .snow-canvas { display: none; } }
+/* ice layer over the phone tab bar (js/snow.js) — decorative, never intercepts touches */
+.snow-ice { position: fixed; left: 0; bottom: 0; width: 100%; height: 220px; pointer-events: none; z-index: 96; background: transparent; }
+html.intro-pending .snow-ice { display: none; }
+
+@media print { .snow-canvas, .snow-ice { display: none; } }
+@media (prefers-reduced-motion: reduce) { .snow-canvas, .snow-ice { display: none; } }
+@media (min-width: 768px) { .snow-ice { display: none; } }

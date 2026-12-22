@@ -134,6 +134,18 @@
     return (glyphCache[key] = { rows: rows, pad: pad });
   }
 
+  function mkStrip(T, ox, cap) {
+    var n = T.length, S = new Float32Array(n), N = new Float32Array(n), F = new Float32Array(n), minT = Infinity, maxT = -Infinity;
+    for (var q = 0; q < n; q++) {
+      N[q] = Math.random();
+      if (T[q] !== Infinity) { minT = Math.min(minT, T[q]); maxT = Math.max(maxT, T[q]); }
+      var a0 = T[Math.max(0, q - 2)], a1 = T[Math.min(n - 1, q + 2)];
+      var sl = (a0 === Infinity || a1 === Infinity) ? 0.5 : Math.abs(a1 - a0) / (4 * STEP);
+      F[q] = clamp(1 - sl / 0.8, 0, 1);
+    }
+    return { ox: ox, n: n, T: T, S: S, N: N, F: F, minT: minT, maxT: maxT, cap: cap };
+  }
+
   function textNodes(el) {
     var out = [], tw = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     while (tw.nextNode()) if (/\S/.test(tw.currentNode.data)) out.push(tw.currentNode);
@@ -345,7 +357,9 @@
     }
     ctx.globalAlpha = 1;
 
+    ensureNav();
     drawPiles();
+    if (phone.matches && nav && ice.cv) drawIce(dt);
   }
 
   function settle(f, dt) {
@@ -423,6 +437,136 @@
     window.addEventListener("touchmove", function (e) { var p = e.touches[0]; if (p) onMove(p.clientX, p.clientY, true); }, { passive: true });
   }
 
+  /* ---------- phone tab bar: snow settles on top, the bar slowly freezes, a tap cracks the ice ---------- */
+  var phone = window.matchMedia("(max-width: 767px)");
+  var nav = null, navSurf = null, navW = 0;
+  var ice = { cv: null, cx: null, f: 0, t0: 0, brk: -1, bx: 0, by: 0, cracks: [], shards: [], seeds: null, dots: null, dirty: true, H: 220 };
+  var FREEZE_MS = cfg.freezeMs || 34000;
+
+  function rand(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  function buildNavSurface() {
+    var R = nav.getBoundingClientRect(); navW = R.width;
+    var n = Math.ceil(R.width / STEP), T = new Float32Array(n), rad = R.height / 2;
+    for (var i = 0; i < n; i++) {
+      var x = i * STEP + 1, e = Math.min(x, R.width - x);
+      T[i] = e >= rad ? 0 : rad - Math.sqrt(Math.max(0, rad * rad - (rad - e) * (rad - e)));
+    }
+    var old = navSurf;
+    navSurf = { node: null, el: nav, rng: { getBoundingClientRect: function () { return nav.getBoundingClientRect(); } },
+      strips: [mkStrip(T, 0, 6.5)], ax: R.left, ay: R.top, vis: true, live: false, since: 0, reveal: null, isNav: true };
+    surfaces = surfaces.filter(function (x) { return !x.isNav; }); surfaces.push(navSurf);
+    visibleEls.add(nav);
+  }
+
+  function ensureNav() {
+    if (!phone.matches) { if (navSurf) { surfaces = surfaces.filter(function (x) { return !x.isNav; }); navSurf = null; } if (ice.cv) ice.cv.style.display = "none"; return; }
+    if (!nav) { nav = doc.querySelector(".mnav"); if (!nav) return; }
+    if (!navSurf || Math.abs(nav.getBoundingClientRect().width - navW) > 1) buildNavSurface();
+    else if (surfaces.indexOf(navSurf) < 0) surfaces.push(navSurf);   // text rebuilds reset the list
+    if (!ice.cv) {
+      ice.cv = doc.createElement("canvas"); ice.cv.className = "snow-ice"; ice.cv.setAttribute("aria-hidden", "true");
+      doc.body.appendChild(ice.cv); ice.cx = ice.cv.getContext("2d"); ice.t0 = now; ice.dirty = true;
+      nav.addEventListener("pointerdown", function (e) { iceBreak(e.clientX, e.clientY); }, { passive: true });
+    }
+    ice.cv.style.display = "";
+    var w = W * dpr | 0, h = ice.H * dpr | 0;
+    if (ice.cv.width !== w || ice.cv.height !== h) { ice.cv.width = w; ice.cv.height = h; ice.seeds = null; ice.dirty = true; }
+  }
+
+  function pillPoint(P, x0, y0, w, h, s) {      // point + inward normal at arc-length s of the pill outline
+    var r = h / 2, L = w - 2 * r, arc = Math.PI * r;
+    s = ((s % P) + P) % P;
+    if (s < L) return { x: x0 + r + s, y: y0, nx: 0, ny: 1 };
+    s -= L; if (s < arc) { var a = -Math.PI / 2 + s / r; return { x: x0 + w - r + Math.cos(a) * r, y: y0 + r + Math.sin(a) * r, nx: -Math.cos(a), ny: -Math.sin(a) }; }
+    s -= arc; if (s < L) return { x: x0 + w - r - s, y: y0 + h, nx: 0, ny: -1 };
+    s -= L; var b = Math.PI / 2 + s / r; return { x: x0 + r + Math.cos(b) * r, y: y0 + r + Math.sin(b) * r, nx: -Math.cos(b), ny: -Math.sin(b) };
+  }
+  function pillPath(c, x0, y0, w, h) { var r = h / 2; c.beginPath(); c.moveTo(x0 + r, y0); c.arcTo(x0 + w, y0, x0 + w, y0 + h, r); c.arcTo(x0 + w, y0 + h, x0, y0 + h, r); c.arcTo(x0, y0 + h, x0, y0, r); c.arcTo(x0, y0, x0 + w, y0, r); c.closePath(); }
+
+  function seedFrost(w, h) {
+    var rg = rand(11), P = 2 * (w - h) + Math.PI * h, seeds = [], dots = [], i;
+    for (i = 0; i < 120; i++) seeds.push({ s: i / 120 * P + rg() * 6, thr: rg() * 0.92, len: 7 + rg() * 19, ang: (rg() - 0.5) * 0.9, b1: rg() * 0.6 + 0.3, side: rg() < 0.5 ? -1 : 1 });
+    for (i = 0; i < 260; i++) { var a = rg() * w, b = rg() * h; dots.push({ x: a, y: b, thr: rg(), r: 0.5 + rg() * 1.3 }); }
+    ice.seeds = seeds; ice.dots = dots; ice.P = P;
+  }
+
+  function iceBreak(x, y) {
+    if (ice.f < 0.22 || ice.brk >= 0) return;
+    var R = nav.getBoundingClientRect(), oy = H - ice.H, rg = Math.random;
+    ice.brk = 0; ice.bx = x; ice.by = y - oy; ice.cracks = []; ice.shards = [];
+    var n = 8 + (rg() * 3 | 0);
+    for (var i = 0; i < n; i++) {                       // jagged crack rays from the tap
+      var a = i / n * Math.PI * 2 + rg() * 0.5, len = 50 + rg() * 120 * ice.f, pts = [[0, 0]], d = 0, ang = a;
+      while (d < len) { d += 8 + rg() * 12; ang += (rg() - 0.5) * 0.9; pts.push([Math.cos(ang) * d, Math.sin(ang) * d]); }
+      ice.cracks.push(pts);
+    }
+    for (var k = 0; k < 20; k++) {                      // ice shards
+      var sa = rg() * Math.PI * 2, sp = 90 + rg() * 260, sz = 5 + rg() * 12 * (0.6 + ice.f);
+      ice.shards.push({ x: x + (rg() - 0.5) * 90, y: ice.by + (rg() - 0.5) * 36, vx: Math.cos(sa) * sp * 0.8, vy: Math.sin(sa) * sp * 0.4 - 80, r: sz, rot: rg() * 6.28, vr: (rg() - 0.5) * 9, a: 0.92, v: [rg(), rg(), rg()] });
+    }
+    try { if (navigator.vibrate) navigator.vibrate([14, 28, 9]); } catch (e) {}
+    // loosen the snow sitting on the bar too
+    poke(x, R.top + 2, 900, 0);
+  }
+
+  function drawIce(dt) {
+    var c = ice.cx; if (!c) return;
+    if (ice.brk >= 0) { ice.brk += dt; ice.dirty = true; if (ice.brk > 1.6) { ice.brk = -1; ice.f = 0; ice.t0 = now; ice.shards = []; } }
+    else {
+      var f2 = clamp((now - ice.t0) / FREEZE_MS, 0, 1); if (f2 !== ice.f) { ice.f = f2; ice.dirty = ice.dirty || (Math.abs(f2 - (ice._lf || -1)) > 0.004); }
+    }
+    var R = nav.getBoundingClientRect(), oy = H - ice.H;
+    if (!ice.dirty && !ice.shards.length && Math.abs(R.top - (ice._lt || 0)) < 0.5) return;
+    ice._lt = R.top; ice._lf = ice.f; ice.dirty = false;
+    var x0 = R.left, y0 = R.top - oy, w = R.width, h = R.height;
+    if (!ice.seeds || ice._w !== w) { seedFrost(w, h); ice._w = w; }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, ice.H);
+    var f = ice.f, shat = ice.brk >= 0 ? clamp(ice.brk / 0.55, 0, 1) : 0, k = 1 - shat * shat, fa = f * k, i;
+    if (fa > 0.01) {
+      c.save(); pillPath(c, x0, y0, w, h); c.clip();
+      var g = c.createLinearGradient(x0, y0, x0 + w * 0.6, y0 + h * 1.6);          // pale frosted coat + soft sheen
+      g.addColorStop(0, "rgba(205,230,247," + (0.09 * fa) + ")"); g.addColorStop(0.5, "rgba(235,246,252," + (0.04 * fa) + ")"); g.addColorStop(1, "rgba(190,222,242," + (0.09 * fa) + ")");
+      c.fillStyle = g; c.fillRect(x0, y0, w, h);
+      c.lineJoin = "round"; c.strokeStyle = "rgba(210,234,248," + (0.11 * fa) + ")"; c.lineWidth = 16; pillPath(c, x0, y0, w, h); c.stroke();
+      c.strokeStyle = "rgba(235,247,253," + (0.14 * fa) + ")"; c.lineWidth = 7; pillPath(c, x0, y0, w, h); c.stroke();
+      for (i = 0; i < ice.dots.length; i++) { var d = ice.dots[i]; if (f > d.thr * 0.9) { c.fillStyle = "rgba(235,246,252," + (0.32 * fa * Math.min(1, (f - d.thr * 0.9) * 5)) + ")"; c.beginPath(); c.arc(x0 + d.x, y0 + d.y, d.r, 0, 6.3); c.fill(); } }
+      c.lineCap = "round";
+      for (i = 0; i < ice.seeds.length; i++) {                                      // crystals growing in from the rim
+        var sd = ice.seeds[i]; if (f <= sd.thr) continue;
+        var gr = Math.min(1, (f - sd.thr) / 0.3), pt = pillPoint(ice.P, x0, y0, w, h, sd.s), len = sd.len * gr;
+        var ca = Math.cos(sd.ang), sa2 = Math.sin(sd.ang), dx = pt.nx * ca - pt.ny * sa2, dy = pt.nx * sa2 + pt.ny * ca;
+        c.strokeStyle = "rgba(236,248,255," + (0.42 * k) + ")"; c.lineWidth = 0.9;
+        c.beginPath(); c.moveTo(pt.x, pt.y); c.lineTo(pt.x + dx * len, pt.y + dy * len);
+        var bx = pt.x + dx * len * sd.b1, by = pt.y + dy * len * sd.b1, bl = len * 0.45;
+        c.moveTo(bx, by); c.lineTo(bx + (dx * 0.6 - dy * 0.8 * sd.side) * bl, by + (dy * 0.6 + dx * 0.8 * sd.side) * bl);
+        c.moveTo(bx, by); c.lineTo(bx + (dx * 0.6 + dy * 0.8 * sd.side) * bl, by + (dy * 0.6 - dx * 0.8 * sd.side) * bl);
+        c.stroke();
+      }
+      c.restore();
+      c.strokeStyle = "rgba(232,246,255," + (0.5 * fa) + ")"; c.lineWidth = 1.2; pillPath(c, x0, y0, w, h); c.stroke();
+    }
+    if (ice.brk >= 0) {                                                             // cracks, then falling shards
+      var cp = clamp(ice.brk / 0.18, 0, 1), cf = 1 - clamp((ice.brk - 0.3) / 0.5, 0, 1);
+      c.save(); pillPath(c, x0, y0, w, h); c.clip(); c.lineCap = "round"; c.lineJoin = "round";
+      for (i = 0; i < ice.cracks.length; i++) {
+        var pts = ice.cracks[i], m = Math.max(1, Math.round((pts.length - 1) * cp));
+        c.beginPath(); c.moveTo(ice.bx, ice.by); for (var j = 1; j <= m; j++) c.lineTo(ice.bx + pts[j][0], ice.by + pts[j][1]);
+        c.strokeStyle = "rgba(20,40,60," + (0.5 * cf) + ")"; c.lineWidth = 2.4; c.stroke();
+        c.strokeStyle = "rgba(240,250,255," + (0.95 * cf) + ")"; c.lineWidth = 1.1; c.stroke();
+      }
+      c.restore();
+      for (i = 0; i < ice.shards.length; i++) {
+        var sh = ice.shards[i]; sh.vy += 980 * dt; sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.rot += sh.vr * dt; sh.a = Math.max(0, sh.a - dt * 0.75);
+        if (sh.a <= 0) continue;
+        c.save(); c.translate(sh.x, sh.y); c.rotate(sh.rot); c.globalAlpha = sh.a;
+        c.beginPath(); c.moveTo(sh.r * (0.6 + sh.v[0]), 0); c.lineTo(-sh.r * (0.3 + sh.v[1]), sh.r * 0.8); c.lineTo(-sh.r * 0.4, -sh.r * (0.5 + sh.v[2] * 0.6)); c.closePath();
+        c.fillStyle = "rgba(214,238,252,.6)"; c.fill(); c.strokeStyle = "rgba(255,255,255,.95)"; c.lineWidth = 1; c.stroke(); c.restore();
+      }
+      ice.dirty = true;
+    }
+  }
+
   /* ---------- lifecycle ---------- */
   function run() { if (running) return; running = true; last = 0; lastScroll = window.pageYOffset; raf = requestAnimationFrame(frame); }
   function pause() { running = false; cancelAnimationFrame(raf); }
@@ -442,6 +586,7 @@
     store(false); pause(); started = false;
     if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
     if (io) io.disconnect(); if (ro) ro.disconnect();
+    if (ice.cv && ice.cv.parentNode) ice.cv.parentNode.removeChild(ice.cv);
   }
 
   // Wait for the opening sequence (if it is playing) before the first flake.
@@ -458,7 +603,8 @@
     enable: function () { store(true); location.reload(); },
     disable: disable,
     _surfaces: function () { return surfaces; },
-    _poke: poke
+    _poke: poke,
+    _ice: function () { return ice; }
   };
 
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else boot();
