@@ -146,3 +146,6 @@
   .chapters { grid-template-columns: 1fr; }
   .chapter { min-height: 180px; }
 }
+
+/* Keep both name lines on one line each; js/home.js shrinks the title if the column is narrower than the text. */
+.hero__line { width: max-content; white-space: nowrap; }

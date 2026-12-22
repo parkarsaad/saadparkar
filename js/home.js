@@ -1,3 +1,25 @@
+/* Home: keep "Saad" / "Parkar" each on a single line (scales the title down only when needed) */
+(function () {
+  "use strict";
+  var title = document.querySelector(".hero__title"), main = document.querySelector(".hero__main");
+  if (!title || !main) return;
+  function fit() {
+    title.style.fontSize = "";
+    var avail = main.clientWidth, need = 0;
+    title.querySelectorAll(".hero__line").forEach(function (l) {
+      var cs = getComputedStyle(l), w = l.getBoundingClientRect().width + parseFloat(cs.marginLeft || 0);
+      if (w > need) need = w;
+    });
+    if (need > avail && avail > 0) {
+      var size = parseFloat(getComputedStyle(title).fontSize);
+      title.style.fontSize = Math.floor(size * (avail / need) * 0.985) + "px";
+    }
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+
 /* Home: soft pointer-following light (skipped for reduced motion / touch) */
 (function () {
   "use strict";

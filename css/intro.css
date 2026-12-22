@@ -94,6 +94,7 @@ html.intro-reveal .hero__base { animation-delay: calc(var(--introBase) + 1s); }
 .stage--l .stage__rule { left: clamp(1.25rem, 4vw, 3.5rem); width: calc(50vw - clamp(1.25rem, 4vw, 3.5rem)); transform-origin: right center; }
 .stage--r .stage__rule { left: 50vw; width: calc(50vw - clamp(1.25rem, 4vw, 3.5rem)); transform-origin: left center; }
 .intro.draw .stage__rule { transform: scaleX(1); }
+.stage__rule { display: none; } /* horizontal hairline removed: it cut through the greetings */
 
 .stage__id, .stage__index {
   position: absolute;
@@ -112,14 +113,14 @@ html.intro-reveal .hero__base { animation-delay: calc(var(--introBase) + 1s); }
 .stage__sub i { font-style: normal; font-size: 0.7em; }
 
 /* controls (single copy, above both panels) */
-.intro__ui { position: absolute; right: clamp(1.25rem, 4vw, 3.5rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 2; display: flex; gap: 0.4rem 1.6rem; align-items: center; transition: opacity 0.35s ease; }
+.intro__ui { position: absolute; right: clamp(1.25rem, 4vw, 3.5rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 2; display: flex; gap: 0.6rem; align-items: center; transition: opacity 0.35s ease; }
 .intro.is-split .intro__ui { opacity: 0; pointer-events: none; }
 .intro__btn {
   min-height: 44px;
-  padding: 0.5rem 0.2rem;
-  border: 0;
-  border-bottom: 1px solid transparent;
-  background: none;
+  padding: 0.5rem 1.15rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
   color: var(--ink);
   font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
   font-size: 0.66rem;
@@ -129,15 +130,18 @@ html.intro-reveal .hero__base { animation-delay: calc(var(--introBase) + 1s); }
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
+  transition: background 0.25s ease, color 0.25s ease;
 }
-.intro__btn:hover { border-bottom-color: var(--ink); }
+.intro__btn:hover { background: rgba(23, 23, 23, 0.07); }
+.intro__btn[data-skip] { background: var(--ink); color: var(--ivory); }
+.intro__btn[data-skip]:hover { background: #000; }
 .intro__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.intro__dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ink); transition: background 0.2s; }
-.intro__btn[aria-pressed="true"] .intro__dot { background: var(--ink); }
+.intro__dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid currentColor; transition: background 0.2s; }
+.intro__btn[aria-pressed="true"] .intro__dot { background: currentColor; }
 
 @media (max-width: 600px) {
   .stage__id .stage__sub { display: none; }
-  .intro__ui { left: 0; right: 0; justify-content: space-between; padding-inline: clamp(1.25rem, 4vw, 3.5rem); bottom: 0.6rem; }
+  .intro__ui { left: 0; right: 0; justify-content: space-between; padding-inline: clamp(1.25rem, 4vw, 3.5rem); bottom: max(0.9rem, env(safe-area-inset-bottom)); }
   .caption { top: 33%; }
   .nameplate { font-size: clamp(4.6rem, 25vw, 9rem); }
 }
