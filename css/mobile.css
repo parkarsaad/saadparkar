@@ -50,8 +50,8 @@
     transform: translateX(calc(var(--i, 0) * 100%));
     pointer-events: none;
   }
-  .mnav__ind { transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1); }
-  .mnav__ind2 { transition: transform 0.62s cubic-bezier(0.34, 1.5, 0.5, 1); }
+  .mnav__ind { transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .mnav__ind2 { transition: transform 0.44s cubic-bezier(0.3, 1.12, 0.5, 1); }
   .mnav.is-moving .mnav__ind, .mnav.is-moving .mnav__ind2 { border-radius: 27px / 24px; }
   .mnav__list.is-press .mnav__goo { transform: scale(0.985); }
   .mnav[data-none] .mnav__goo { opacity: 0; }

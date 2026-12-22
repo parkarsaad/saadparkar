@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://parkarsaad.github.io/saadparkar/sitemap.xml

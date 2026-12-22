@@ -43,7 +43,7 @@
 
   var nav = doc.createElement("nav");
   nav.className = "mnav"; nav.setAttribute("aria-label", "Primary mobile");
-  nav.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="m-goo" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs></svg><ul class="mnav__list"><span class="mnav__goo" aria-hidden="true"><span class="mnav__ind"></span><span class="mnav__ind2"></span></span>' + TABS.map(function (t) {
+  nav.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="m-goo" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"/></filter></defs></svg><ul class="mnav__list"><span class="mnav__goo" aria-hidden="true"><span class="mnav__ind"></span><span class="mnav__ind2"></span></span>' + TABS.map(function (t) {
     var inner = svg(t.icon) + "<span>" + t.label + "</span>";
     return "<li>" + (t.href
       ? '<a class="mnav__tab" data-k="' + t.k + '" href="' + u(t.href) + '"' + (activeIdx >= 0 && TABS[activeIdx] === t ? ' aria-current="page"' : "") + ">" + inner + "</a>"
