@@ -1,0 +1,6 @@
+/* notfound.css — 404.html only */
+.nf { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; padding-block: clamp(3rem, 10vh, 7rem); }
+.nf__code { margin: 0; font-size: clamp(7rem, 30vw, 26rem); line-height: .85; color: transparent; -webkit-text-stroke: 2px var(--red, #cd1f0a); letter-spacing: -.02em; }
+.nf__title { margin: clamp(1rem, 3vw, 2rem) 0 0; font-size: clamp(2.4rem, 7vw, 6rem); }
+.nf__text { max-width: 36rem; margin: 1rem 0 0; color: var(--text-dim); font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.6; }
+.nf__actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: clamp(1.5rem, 4vw, 2.5rem); }

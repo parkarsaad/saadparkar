@@ -28,11 +28,13 @@
   <link rel="stylesheet" href="css/intro.css">
   <link rel="stylesheet" href="css/snow.css">
   <script>
-    /* Intro gate: first visit this session only, never when reduced motion is requested. Fails open. */
+    /* Intro gate: first visit only (this session, and not again within 14 days on this device), never when reduced motion is requested. Fails open. */
     (function () {
       try {
         var d = document.documentElement, force = /[?&]intro=1/.test(location.search);
         var seen = sessionStorage.getItem("sp-intro-seen");
+        var last = +localStorage.getItem("sp-intro-last") || 0;          // returning visitors: not again for 14 days
+        if (last && Date.now() - last < 14 * 864e5) seen = "1";
         var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if ((force || !seen) && !calm) {
           d.classList.add("intro-pending");
@@ -49,7 +51,7 @@
 
   <header class="site-header">
     <div class="wrap nav">
-      <a class="brand" href="index.html" aria-label="Saad Parkar — home"><span class="brand__mark">SP</span><span>Saad Parkar</span></a>
+      <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true">SP</span><span>Saad Parkar</span></a>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="nav__bars" aria-hidden="true"></span><span class="nav__toggle-label">Menu</span></button>
       <nav aria-label="Primary">
         <ul class="nav__links" id="nav-links">

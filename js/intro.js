@@ -9,6 +9,7 @@
   if (!root.classList.contains("intro-pending")) return;
   if (window.__spIntroFailsafe) clearTimeout(window.__spIntroFailsafe);
   try { sessionStorage.setItem("sp-intro-seen", "1"); } catch (e) {}
+  try { localStorage.setItem("sp-intro-last", String(Date.now())); } catch (e) {}
 
   var T_SPLIT = 4.5, T_END = 6.9;
   var overlay, stages = [], raf = 0, start = 0, done = false, skipped = false, revealed = false;

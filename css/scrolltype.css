@@ -7,7 +7,7 @@
 /* the full sentence stays available to screen readers; the lettered copy is aria-hidden */
 .st-sr {
   position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
-  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: normal; top: 0; left: 0; contain: strict;
 }
 
 /* the word currently being written: a quiet editorial marker, no glow */

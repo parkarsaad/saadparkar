@@ -45,7 +45,7 @@
   function eligible(el) {
     if (el.closest(SKIP)) return false;
     if (el.querySelector("a, button, input, img, svg")) return false;         // keep links and media untouched
-    if (el.tagName === "LI") { if (el.children.length && !/^(SPAN|SMALL|EM|STRONG|BR)$/.test(el.children[0].tagName)) return false; if ((el.textContent || "").trim().length < 24 || el.querySelector("h1,h2,h3,p")) return false; }
+    if (el.tagName === "LI") { if (el.children.length) return false; if ((el.textContent || "").trim().length < 24 || el.querySelector("h1,h2,h3,p")) return false; }
     if (!(el.textContent || "").trim()) return false;
     // nested targets: the outer element wins only if no target sits inside it
     return !el.querySelector(SELECTOR);
@@ -75,6 +75,8 @@
             });
             frag.appendChild(w);
           });
+          var disp = win.getComputedStyle(n).display;
+          if (/flex|grid/.test(disp)) { var run = doc.createElement("span"); run.className = "st-run"; run.appendChild(frag); frag = run; }   // keep a text run a single flex/grid item
           n.replaceChild(frag, c);
         } else if (c.nodeType === 1 && c.nodeName !== "BR") walk(c);
       });

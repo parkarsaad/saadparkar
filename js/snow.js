@@ -24,7 +24,10 @@
   if (q) store(q[1] === "1" || q[1] === "on");
   var stored = false; try { stored = localStorage.getItem(KEY) === "off"; } catch (e) {}
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
-  if (cfg.enabled === false || stored || (reduce && reduce.matches)) {
+  var now0 = new Date(), mo0 = now0.getMonth(), dy0 = now0.getDate();
+  var inSeason = (mo0 === 11 && dy0 >= 10) || (mo0 === 0 && dy0 <= 6);          // Dec 10 – Jan 6
+  var forced = /[?&]snow=(1|on)\b/.test(location.search) || cfg.season === false;
+  if (cfg.enabled === false || stored || (reduce && reduce.matches) || (!inSeason && !forced)) {
     window.Snow = { enable: function () { store(true); location.reload(); }, disable: function () {}, running: false };
     return;
   }
