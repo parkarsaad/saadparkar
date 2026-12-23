@@ -148,7 +148,7 @@
 
   function textNodes(el) {
     var out = [], tw = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    while (tw.nextNode()) if (/\S/.test(tw.currentNode.data)) out.push(tw.currentNode);
+    while (tw.nextNode()) if (/\S/.test(tw.currentNode.data) && !tw.currentNode.parentElement.closest(".st-sr")) out.push(tw.currentNode);
     return out;
   }
 
@@ -233,6 +233,8 @@
   /* ---------- snow landing / hover physics ---------- */
   function active(s) {
     if (!visibleEls.has(s.el)) return false;
+    var chr = s.node && s.node.parentElement && s.node.parentElement.closest(".st-c");   // scroll-typed text: snow only rests on letters already written
+    if (chr && !chr.classList.contains("on")) { s.since = 0; return false; }
     if (s.reveal && !s.reveal.classList.contains("is-in") && root.classList.contains("js")) { s.since = 0; return false; }
     if (!s.since) s.since = now;
     return now - s.since > 1100;
