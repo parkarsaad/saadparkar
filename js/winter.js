@@ -303,7 +303,7 @@
     var sp = sqrt(vx * vx + vy * vy);
     var g = clamp(sp * 0.3, 260, 800);
     b.vx = vx / sp * g; b.vy = vy / sp * g;
-    b.z = b.r * 0.6 + 14; b.vz = 240 + g * 0.14; b.fly = true; b.t = 0;
+    auBurst("bandpass", 500, 2200, 0.38, 0.26, 1.2); b.z = b.r * 0.6 + 14; b.vz = 240 + g * 0.14; b.fly = true; b.t = 0;
     balls.push(b);
   }
 
@@ -321,7 +321,7 @@
       }
       if (hit) {
         var sp = sqrt(b.vx * b.vx + b.vy * b.vy) + M.abs(b.vz) * 0.5, ux = b.vx / (sqrt(b.vx * b.vx + b.vy * b.vy) || 1), uy = b.vy / (sqrt(b.vx * b.vx + b.vy * b.vy) || 1);
-        explode(b.x, b.y, b.r, sp, ux, uy, hit === 2);
+        explode(b.x, b.y, b.r, sp, ux, uy, hit === 2); auThud(b.r, hit === 2);
         stats.hits++; if (hit === 2) stats.wallHits++;
         balls.splice(i, 1);
       } else if (b.x < -120 || b.x > W + 120 || b.y < -160 || b.y > H + 120) balls.splice(i, 1);
@@ -547,6 +547,59 @@
     ctx.fillStyle = "rgba(255,255,255," + f.toFixed(3) + ")"; ctx.fill();
   }
 
+
+  /* ───────── sound (synthesised, Web Audio; starts on first gesture, toggle in the bar) ───────── */
+  var AU = { ctx: null, on: true, master: null, nb: null, swG: null, swF: null, rlG: null, rlF: null };
+  try { AU.on = localStorage.getItem("sxn-sound") !== "0"; } catch (_) {}
+  function auInit() {
+    if (AU.ctx || !AU.on) { if (AU.ctx && AU.ctx.state === "suspended" && AU.on) AU.ctx.resume(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    var c = AU.ctx = new AC(), n = c.sampleRate * 2, buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0), b0 = 0;
+    for (var i = 0; i < n; i++) { b0 = 0.985 * b0 + (rnd() * 2 - 1) * 0.15; d[i] = b0 * 3; }   // soft (pink-ish) noise
+    AU.nb = buf; AU.master = c.createGain(); AU.master.gain.value = 0.9; AU.master.connect(c.destination);
+    function loop(type, f, q, gain) {
+      var src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+      var fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+      var g = c.createGain(); g.gain.value = gain; src.connect(fl); fl.connect(g); g.connect(AU.master); src.start();
+      return { g: g, f: fl };
+    }
+    var wind = loop("bandpass", 420, 0.5, 0.05), lfo = c.createOscillator(), lg = c.createGain();
+    lfo.frequency.value = 0.11; lg.gain.value = 0.02; lfo.connect(lg); lg.connect(wind.g.gain); lfo.start();
+    var sw = loop("bandpass", 1800, 0.8, 0), rl = loop("lowpass", 500, 0.7, 0);
+    AU.swG = sw.g; AU.swF = sw.f; AU.rlG = rl.g; AU.rlF = rl.f;
+  }
+  function auBurst(type, f0, f1, dur, vol, q) {
+    if (!AU.ctx || !AU.on) return; var c = AU.ctx, t = c.currentTime;
+    var src = c.createBufferSource(); src.buffer = AU.nb; src.loop = true;
+    var fl = c.createBiquadFilter(); fl.type = type; fl.Q.value = q || 0.8; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    var g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(fl); fl.connect(g); g.connect(AU.master); src.start(t, rnd()); src.stop(t + dur + 0.05);
+  }
+  function auThud(size, wall) {
+    if (!AU.ctx || !AU.on) return; var c = AU.ctx, t = c.currentTime, v = clamp(size / 36, 0.3, 1);
+    var o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(130 - size, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.22);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55 * v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+    o.connect(g); g.connect(AU.master); o.start(t); o.stop(t + 0.3);
+    auBurst("lowpass", 1800, 300, 0.25, 0.45 * v, 0.5);                     // body of the burst
+    for (var i = 0; i < (wall ? 6 : 3); i++) setTimeout(function () { auBurst("highpass", 2400 + rnd() * 2500, 1500, 0.06 + rnd() * 0.05, 0.1 + rnd() * 0.08, 1); }, 40 + i * (30 + rnd() * 40));  // crunch
+  }
+  function auUpdate(dt) {
+    if (!AU.ctx) return;
+    var c = AU.ctx, t = c.currentTime, active = AU.on && phase === "play";
+    var moving = active && ptr.inside ? clamp(ptr.speed / 2600, 0, 1) : 0;
+    var rolling = active && held ? clamp(ptr.speed / 900, 0, 1) * (0.4 + held.r / 60) : 0;
+    AU.swG.gain.setTargetAtTime(moving * (ptr.down && ptr.action === "throw" ? 0.02 : 0.11), t, 0.06);
+    AU.swF.frequency.setTargetAtTime(1100 + moving * 3200, t, 0.08);
+    AU.rlG.gain.setTargetAtTime(rolling * 0.38, t, 0.07);
+    AU.rlF.frequency.setTargetAtTime(280 + rolling * 500, t, 0.1);
+  }
+  function setSound(on) {
+    AU.on = on; try { localStorage.setItem("sxn-sound", on ? "1" : "0"); } catch (_) {}
+    var b = document.querySelector('[data-act="sound"]'); if (b) b.setAttribute("aria-pressed", on ? "true" : "false");
+    if (!AU.ctx) { if (on) auInit(); return; }
+    if (on) AU.ctx.resume(); else AU.ctx.suspend();
+  }
+
   /* ───────── input ───────── */
   var ptr = { x: -100, y: -100, t: 0, down: false, id: -1, type: "mouse", speed: 0, inside: false, hist: [], action: "push", first: true };
   var PR = 13, BR = 14, stats = { hits: 0, wallHits: 0, throws: 0, walls: 0, pushes: 0 };
@@ -595,6 +648,7 @@
   }
 
   function onDown(e) {
+    auInit();
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (phase === "logo" && L.t > 0.8) { startIris(); return; }
     if (phase !== "play" && phase !== "iris") return;
@@ -649,6 +703,7 @@
 
   function onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    auInit();
     if (phase === "logo" && L.t > 0.8 && e.key !== "Escape") { startIris(); return; }
     var k = e.key.toLowerCase();
     if (k === "escape") { if (fsEl()) return; exitTo(); }
@@ -656,6 +711,7 @@
     else if (k === "r") resetSnow();
     else if (k === "s") toggleSnow();
     else if (k === "f") { if (document.fullscreenEnabled || document.webkitFullscreenEnabled) toggleFs(); }
+    else if (k === "a") setSound(!AU.on);
     else if (k === "m") setMode(mode === "push" ? "build" : mode === "build" ? "throw" : "push");
     else if (k === "1") setMode("push"); else if (k === "2") setMode("build"); else if (k === "3") setMode("throw");
   }
@@ -667,6 +723,7 @@
     else if (a === "reset") resetSnow();
     else if (a === "snowfall") toggleSnow();
     else if (a === "fullscreen") toggleFs();
+    else if (a === "sound") setSound(!AU.on);
     hideHint();
   }
 
@@ -703,7 +760,7 @@
 
     if (phase === "logo") { drawLogo(dt); return; }
 
-    ptr.speed *= M.exp(-dt * 5);
+    ptr.speed *= M.exp(-dt * 5); auUpdate(dt);
     var t = now;
     if (phase === "play") { updateHeld(dt); updateBalls(dt); }
     updateDebris(dt); updateFlakes(dt, t); relax(); shadeDirty();
@@ -736,6 +793,7 @@
     cv.removeEventListener("pointerup", onUp); cv.removeEventListener("pointercancel", onUp);
     cv.removeEventListener("pointerleave", onLeave); ui.removeEventListener("click", onUiClick);
     flakes.length = 0; pn = 0; balls.length = 0;
+    if (AU.ctx) { try { AU.ctx.close(); } catch (_) {} }
   }
   function onLeave(e) { if (!ptr.down) ptr.inside = false; }
 
@@ -746,6 +804,7 @@
     phase = "logo"; L.t = 0;
     if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { /* keep fullscreen button hidden */ }
     else { var fbtn = document.querySelector('[data-act="fullscreen"]'); if (fbtn) fbtn.hidden = false; }
+    var so = document.querySelector('[data-act="sound"]'); if (so) so.setAttribute("aria-pressed", AU.on ? "true" : "false");
     var sb = document.querySelector('[data-act="snowfall"]'); if (sb) sb.setAttribute("aria-pressed", snowfallOn ? "true" : "false");
     raf = requestAnimationFrame(frame);
   }
