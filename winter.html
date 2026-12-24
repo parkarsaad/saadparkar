@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SXN Winter Playground · Saad Parkar</title>
+  <meta name="description" content="An interactive winter playground: push snow, build walls and throw snowballs.">
+  <meta name="theme-color" content="#060406">
+  <meta property="og:title" content="SXN Winter Playground">
+  <meta property="og:description" content="Push snow, build walls and throw snowballs.">
+  <meta property="og:image" content="https://parkarsaad.github.io/saadparkar/assets/og.png">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/winter.css">
+</head>
+<body>
+  <canvas id="sxn" aria-label="Interactive snow playground" role="img"></canvas>
+
+  <div class="sxn-ui" id="ui" hidden>
+    <a class="sxn-btn sxn-exit" href="index.html" aria-label="Exit playground and return to the portfolio" title="Exit (Esc)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Exit</span>
+    </a>
+
+    <div class="sxn-bar" role="toolbar" aria-label="Playground controls">
+      <div class="sxn-seg" role="group" aria-label="Drag action">
+        <button type="button" data-mode="push" aria-pressed="false">Push</button>
+        <button type="button" data-mode="build" aria-pressed="true">Build</button>
+        <button type="button" data-mode="throw" aria-pressed="false">Throw</button>
+      </div>
+      <button class="sxn-btn sxn-icon" type="button" data-act="snowfall" aria-pressed="true" aria-label="Toggle snowfall" title="Snowfall (S)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>
+      </button>
+      <button class="sxn-btn sxn-icon" type="button" data-act="reset" aria-label="Reset snow" title="Reset snow (R)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+      <button class="sxn-btn sxn-icon" type="button" data-act="fullscreen" aria-label="Toggle fullscreen" title="Fullscreen (F)" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
+    </div>
+
+    <p class="sxn-hint" id="hint">Move to explore. Drag to shape. Throw to play.</p>
+  </div>
+
+  <div class="sxn-fallback" id="fallback" hidden>
+    <p>This device can't run the playground.</p>
+    <a href="index.html">Back to the portfolio</a>
+  </div>
+  <noscript><div class="sxn-fallback" style="display:grid"><p>The playground needs JavaScript.</p><a href="index.html">Back to the portfolio</a></div></noscript>
+
+  <script src="js/winter.js"></script>
+</body>
+</html>

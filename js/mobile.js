@@ -90,6 +90,7 @@
   more.innerHTML = '<div class="msheet__grab"></div><div class="msheet__bar"><h2>More</h2><button class="mbtn-text mbtn-text--go" type="button" data-close>Done</button></div><div class="mmore">' +
     '<a href="' + u("journey.html") + '">Journey' + svg("chev") + "</a>" +
     '<a href="' + u("contact.html") + '">Contact' + svg("chev") + "</a>" +
+    '<a href="' + u("winter.html") + '">Winter playground' + svg("chev") + "</a>" +
     (soc.github ? '<a href="' + esc(soc.github) + '" target="_blank" rel="noopener noreferrer">GitHub' + svg("chev") + "</a>" : "") +
     (soc.linkedin ? '<a href="' + esc(soc.linkedin) + '" target="_blank" rel="noopener noreferrer">LinkedIn' + svg("chev") + "</a>" : "") + "</div>";
   body.appendChild(more);

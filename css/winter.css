@@ -1,0 +1,40 @@
+/* winter.css — SXN Winter Playground (winter.html only). Fully isolated from the portfolio styles. */
+@font-face { font-family: "SXN Mont"; font-weight: 800; font-display: block; src: url("../assets/fonts/montserrat-800.woff2") format("woff2"); }
+:root { --ink: #1c2530; --ink-soft: rgba(28, 37, 48, 0.62); --pane: rgba(255, 255, 255, 0.72); --line: rgba(60, 80, 110, 0.18); --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #060406; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#sxn { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+html.is-intro #sxn { cursor: default; }
+
+.sxn-ui { position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.9s ease; }
+.sxn-ui.is-on { opacity: 1; }
+.sxn-ui > * { pointer-events: auto; }
+
+.sxn-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--pane); color: var(--ink); font: 600 0.78rem/1 inherit; letter-spacing: 0.02em; text-decoration: none; cursor: pointer; -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); box-shadow: 0 1px 2px rgba(40, 60, 90, 0.08), 0 6px 18px rgba(40, 60, 90, 0.10); transition: transform 0.25s cubic-bezier(0.34, 1.5, 0.5, 1), background 0.2s; }
+.sxn-btn:hover { background: rgba(255, 255, 255, 0.92); }
+.sxn-btn:active { transform: scale(0.92); }
+.sxn-btn:focus-visible, .sxn-seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sxn-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sxn-btn[aria-pressed="false"] { opacity: 0.55; }
+.sxn-exit { position: fixed; top: calc(14px + var(--safe-t)); left: 14px; padding: 0 1rem 0 0.8rem; }
+
+.sxn-bar { position: fixed; left: 50%; bottom: calc(16px + var(--safe-b)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; max-width: calc(100% - 20px); }
+.sxn-seg { display: inline-flex; padding: 4px; gap: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--pane); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); box-shadow: 0 1px 2px rgba(40, 60, 90, 0.08), 0 6px 18px rgba(40, 60, 90, 0.10); }
+.sxn-seg button { min-height: 38px; padding: 0 0.95rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); font: 600 0.78rem/1 inherit; letter-spacing: 0.02em; cursor: pointer; transition: background 0.25s, color 0.25s; }
+.sxn-seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+.sxn-hint { position: fixed; left: 50%; top: calc(22px + var(--safe-t)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 150px); text-align: center; font: 500 0.8rem/1.4 inherit; letter-spacing: 0.04em; color: var(--ink-soft); pointer-events: none; transition: opacity 1.2s ease; }
+.sxn-hint.is-off { opacity: 0; }
+.sxn-ui.is-on .sxn-hint { animation: none; }
+
+.sxn-fallback { position: fixed; inset: 0; display: grid; place-content: center; gap: 1rem; text-align: center; background: #060406; color: #f3f5f5; z-index: 20; font: 500 1rem inherit; }
+.sxn-fallback a { color: #f3f5f5; }
+.sxn-fallback[hidden] { display: none; }
+
+@media (max-width: 520px) {
+  .sxn-btn span { display: none; }
+  .sxn-exit { padding: 0; }
+  .sxn-hint { top: calc(70px + var(--safe-t)); max-width: calc(100% - 40px); }
+  .sxn-seg button { padding: 0 0.75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .sxn-ui, .sxn-hint { transition-duration: 0.01s; } }
